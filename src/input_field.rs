@@ -82,11 +82,11 @@ impl InputField {
         self.character_index = self.content.chars().count();
     }
 
-    pub fn enter_char(&mut self, new_char: char) {
-        let index = self.byte_index();
-        self.content.insert(index, new_char);
-        self.move_cursor_right();
-    }
+    // pub fn enter_char(&mut self, new_char: char) {
+    //     let index = self.byte_index();
+    //     self.content.insert(index, new_char);
+    //     self.move_cursor_right();
+    // }
 
     pub fn delete_char(&mut self) {
         let is_not_cursor_leftmost = self.character_index != 0;
@@ -106,14 +106,18 @@ impl InputField {
         self.character_index
     }
 
-    /// Returns the byte index based on the character position.
-    fn byte_index(&self) -> usize {
-        self.content
-            .char_indices()
-            .map(|(i, _)| i)
-            .nth(self.character_index)
-            .unwrap_or(self.content.len())
+    pub fn set_cursor_position(&mut self, position: usize) {
+        self.character_index = self.clamp_cursor(position);
     }
+
+    /// Returns the byte index based on the character position.
+    // fn byte_index(&self) -> usize {
+    //     self.content
+    //         .char_indices()
+    //         .map(|(i, _)| i)
+    //         .nth(self.character_index)
+    //         .unwrap_or(self.content.len())
+    // }
 
     fn clamp_cursor(&self, new_cursor_pos: usize) -> usize {
         new_cursor_pos.clamp(0, self.content.chars().count())

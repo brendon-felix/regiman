@@ -183,9 +183,17 @@ pub fn handle_editing_mode_key(key: KeyEvent, app: &mut App, mode: InputMode) ->
                         let pos = app.decimal_input.cursor_position();
                         test_content.insert(pos, c);
 
+                        // Trim leading zeros only as needed to fit within character limit
+                        let trimmed = trim_leading_zeros_to_fit(&test_content, 3);
+                        let zeros_removed = test_content.len() - trimmed.len();
+
                         // Only allow the character if the resulting value is in range
-                        if let Some(value) = try_parse_decimal(&test_content, max_value) {
-                            app.decimal_input.enter_char(c);
+                        if let Some(value) = try_parse_decimal(&trimmed, max_value) {
+                            app.decimal_input.set_content(&trimmed);
+                            // Adjust cursor: advance by 1 for new char, subtract zeros removed from front
+                            let new_cursor_pos =
+                                pos.saturating_add(1).saturating_sub(zeros_removed);
+                            app.decimal_input.set_cursor_position(new_cursor_pos);
                             // Update register in real-time
                             app.register.set_value(value);
                             // Update other input fields
@@ -200,8 +208,16 @@ pub fn handle_editing_mode_key(key: KeyEvent, app: &mut App, mode: InputMode) ->
                         let pos = app.hex_input.cursor_position();
                         test_content.insert(pos, c);
 
-                        if let Some(value) = try_parse_hex(&test_content, max_value) {
-                            app.hex_input.enter_char(c);
+                        // Trim leading zeros only as needed to fit within character limit
+                        let trimmed = trim_leading_zeros_to_fit(&test_content, 2);
+                        let zeros_removed = test_content.len() - trimmed.len();
+
+                        if let Some(value) = try_parse_hex(&trimmed, max_value) {
+                            app.hex_input.set_content(&trimmed);
+                            // Adjust cursor: advance by 1 for new char, subtract zeros removed from front
+                            let new_cursor_pos =
+                                pos.saturating_add(1).saturating_sub(zeros_removed);
+                            app.hex_input.set_cursor_position(new_cursor_pos);
                             // Update register in real-time
                             app.register.set_value(value);
                             // Update other input fields
@@ -216,8 +232,16 @@ pub fn handle_editing_mode_key(key: KeyEvent, app: &mut App, mode: InputMode) ->
                         let pos = app.binary_input.cursor_position();
                         test_content.insert(pos, c);
 
-                        if let Some(value) = try_parse_binary(&test_content, max_value) {
-                            app.binary_input.enter_char(c);
+                        // Trim leading zeros only as needed to fit within character limit
+                        let trimmed = trim_leading_zeros_to_fit(&test_content, 8);
+                        let zeros_removed = test_content.len() - trimmed.len();
+
+                        if let Some(value) = try_parse_binary(&trimmed, max_value) {
+                            app.binary_input.set_content(&trimmed);
+                            // Adjust cursor: advance by 1 for new char, subtract zeros removed from front
+                            let new_cursor_pos =
+                                pos.saturating_add(1).saturating_sub(zeros_removed);
+                            app.binary_input.set_cursor_position(new_cursor_pos);
                             // Update register in real-time
                             app.register.set_value(value);
                             // Update other input fields
@@ -551,4 +575,28 @@ pub fn try_parse_binary(s: &str, max_value: u64) -> Option<u64> {
     u64::from_str_radix(bin_str, 2)
         .ok()
         .filter(|&v| v <= max_value)
+}
+
+/// Trims leading zeros from a string only as needed to fit within max_len
+/// Removes the minimum number of leading zeros required to satisfy the length constraint
+/// Returns the trimmed string, or the original if no trimming is needed
+fn trim_leading_zeros_to_fit(s: &str, max_len: usize) -> String {
+    let current_len = s.chars().count();
+
+    // If already within limit, no trimming needed
+    if current_len <= max_len {
+        return s.to_string();
+    }
+
+    // Calculate how many characters we need to remove
+    let chars_to_remove = current_len - max_len;
+
+    // Count leading zeros
+    let leading_zeros = s.chars().take_while(|&c| c == '0').count();
+
+    // Can only remove up to the number of leading zeros
+    let zeros_to_remove = chars_to_remove.min(leading_zeros);
+
+    // Return string with leading zeros removed
+    s.chars().skip(zeros_to_remove).collect()
 }

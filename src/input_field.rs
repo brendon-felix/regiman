@@ -5,7 +5,7 @@
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, Borders, Widget};
 
 /// Represents an editable input field with cursor position tracking.
@@ -124,29 +124,24 @@ impl InputField {
     }
 
     pub fn render(&self, area: Rect, buf: &mut Buffer, show_cursor: bool) -> Option<(u16, u16)> {
+        let dim_gray = Color::Rgb(175, 175, 175);
         let style = if self.is_editing {
-            Style::default()
-                .fg(Color::Yellow)
-                .add_modifier(Modifier::BOLD)
+            Style::default().fg(Color::Yellow)
         } else if self.is_hovered {
-            Style::default()
-                .fg(Color::Cyan)
-                .add_modifier(Modifier::BOLD)
+            Style::default().fg(Color::Gray)
         } else {
-            Style::default().fg(Color::White)
+            Style::default().fg(dim_gray)
         };
 
         let block = Block::default()
             .borders(Borders::ALL)
             .title(self.label.as_str())
             .style(if self.is_editing {
-                Style::default().fg(Color::Yellow)
+                Style::default().fg(Color::Gray)
             } else if self.is_hovered {
-                Style::default()
-                    .fg(Color::Cyan)
-                    .add_modifier(Modifier::BOLD)
+                Style::default().fg(Color::Gray)
             } else {
-                Style::default()
+                Style::default().fg(dim_gray)
             });
 
         let inner = block.inner(area);

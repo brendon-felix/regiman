@@ -135,7 +135,7 @@ impl Register {
             let bit_index = NUM_BITS - 1 - i;
             let label = format!("Bit {}", bit_index);
             let label_widget = Paragraph::new(Line::from(label))
-                .style(Style::default().fg(Color::Gray))
+                .style(Style::default().fg(Color::Rgb(175, 175, 175)))
                 .alignment(Alignment::Center);
             frame.render_widget(label_widget, label_areas[i * 2]);
         }
